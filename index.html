@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计算机安全技术 - 90道单选题测评</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', 'Microsoft YaHei', sans-serif; background-color: #f8fafc; }
+        .option-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .option-btn:hover:not(:disabled) { transform: translateX(8px); }
+        .explanation-anim { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-overlay { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="app" class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">🎯 选择题全真模拟</h1>
+                <p class="text-slate-500 font-medium">90 题马拉松训练 • 包含详细解析</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="open-jump-btn" class="bg-white text-slate-700 px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 shadow-sm hover:bg-slate-50 transition-all flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>
+                    快速跳转
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">完成进度</div>
+                <div id="progress-text" class="text-xl font-black text-blue-600">1 / 90</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">当前准确率</div>
+                <div id="score-text" class="text-xl font-black text-emerald-500">0%</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">正确/总答</div>
+                <div id="count-text" class="text-xl font-black text-slate-700">0/0</div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 h-1.5 rounded-full mb-8 overflow-hidden">
+            <div id="progress-inner" class="bg-blue-600 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="question-card" class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
+            <div class="p-6 md:p-10">
+                <div class="flex items-center gap-3 mb-6">
+                    <span id="chapter-label" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-xs font-black uppercase">第四章 P98</span>
+                    <span class="text-slate-300 font-mono text-sm">#<span id="q-number">01</span></span>
+                </div>
+
+                <h2 id="q-text" class="text-xl md:text-2xl font-bold text-slate-800 leading-snug mb-10">
+                    <!-- Question injected here -->
+                </h2>
+
+                <div id="options-container" class="space-y-4">
+                    <!-- Options injected here -->
+                </div>
+
+                <!-- Explanation (Hidden) -->
+                <div id="explanation-box" class="hidden mt-10 explanation-anim">
+                    <div class="p-6 rounded-2xl bg-slate-50 border-2 border-slate-100">
+                        <div id="fb-icon" class="flex items-center gap-3 font-black text-lg mb-3">
+                            <!-- Correct/Wrong Status -->
+                        </div>
+                        <p id="exp-text" class="text-slate-600 leading-relaxed">
+                            <!-- Explanation here -->
+                        </p>
+                    </div>
+                    <button id="next-btn" class="w-full mt-6 bg-blue-600 text-white py-5 rounded-2xl font-black text-lg hover:bg-blue-700 active:scale-[0.99] transition-all shadow-xl shadow-blue-200">
+                        进入下一题 →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 flex justify-between items-center text-slate-400 text-sm font-medium">
+            <button id="prev-btn" class="hover:text-blue-600 flex items-center gap-1 disabled:opacity-20 disabled:cursor-not-allowed">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                返回上一题
+            </button>
+            <p class="italic text-xs">注意：本模拟器根据复习参考答案整理</p>
+        </div>
+    </div>
+
+    <!-- Jump Modal -->
+    <div id="jump-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="modal-overlay absolute inset-0" id="modal-close-area"></div>
+        <div class="bg-white rounded-3xl p-8 relative z-10 w-full max-w-sm shadow-2xl scale-95 transition-all mx-4">
+            <h3 class="text-xl font-black text-slate-900 mb-6">跳转到指定题号</h3>
+            <div class="flex gap-3">
+                <input type="number" id="jump-input" min="1" max="90" placeholder="1-90" 
+                    class="w-full border-2 border-slate-200 rounded-2xl px-5 py-3 outline-none focus:border-blue-500 font-bold text-lg">
+                <button id="confirm-jump-btn" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">前往</button>
+            </div>
+            <button id="close-modal-x" class="absolute top-6 right-6 text-slate-300 hover:text-slate-600 transition-colors">✕</button>
+            <div class="mt-8 grid grid-cols-5 gap-2 overflow-y-auto max-h-48 p-1">
+                <!-- Quick jump buttons 1-90 can be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 90题全量数据封装
+        const quizData = [
+            {q: "在下列密码系统中，哪一种是系统安全的重要组成部分？", options: ["单钥分组密码", "双钥分组密码", "单钥流密码", "双钥流密码"], ans: 0, ref: "第四章，P98", exp: "单钥分组密码（如AES）是保障大规模数据存储和传输安全的核心。"},
+            {q: "数据加密标准DES算法是第几个并且也是最重要的现代对称加密算法？", options: ["第1个", "第2个", "第3个", "第4个"], ans: 0, ref: "第十章，P101", exp: "DES是1977年颁布的第一个全球公认的现代对称加密标准。"},
+            {q: "关于签名体制(M, S, K, V)中各个符号的含义，正确的是", options: ["S是签名算法的集合", "V是验证函数的值域", "K是加密函数的值域", "M是密文空间的集合"], ans: 1, ref: "第七章，P190", exp: "V (Verification) 代表验证函数，它接收消息和签名，输出真或假的结果。"},
+            {q: "在PKI的各个组成部分中，负责发放和管理数字证书的是", options: ["CA", "RA", "证书库", "数字接口"], ans: 0, ref: "第九章，P240", exp: "CA (Certificate Authority) 即证书认证中心，是PKI体系中签发证书的权威机构。"},
+            {q: "利用测定RSA解密所进行的模指数运算时间来确定d的取值的攻击方法是", options: ["定时攻击法", "迭代攻击法", "低加密指数攻击", "公用模攻击"], ans: 0, ref: "第五章，P133", exp: "定时攻击通过精确测量操作耗时来推测私钥信息。"},
+            {q: "通用入侵检测系统模型的组成部分包括：数据收集器、检测器、控制器和", options: ["配置库", "测试器", "探测器", "知识库"], ans: 3, ref: "第十三章，P365", exp: "知识库存储攻击特征或正常轮廓，是检测器进行决策的依据。"},
+            {q: "单钥加密体制按照其加解密运算的特点，可以分为哪两类", options: ["流密码和分组密码", "古典和现代密码", "代换和换位密码", "公钥和私钥密码"], ans: 0, ref: "第四章，P79", exp: "流密码逐位处理，分组密码分块处理，是按处理方式的基本划分。"},
+            {q: "AES加密算法的输入分组和解密算法的输出分组的长度为", options: ["32b", "64b", "72b", "128b"], ans: 3, ref: "第四章，P109", exp: "AES标准明确规定分组长度固定为128位。"},
+            {q: "数字证书中与用户的身份相结合的是用户持有的", options: ["私钥", "公钥", "护照", "驾照"], ans: 1, ref: "第九章，P243", exp: "证书的核心是权威机构证明某个身份与该身份对应的公钥是一致的。"},
+            {q: "针对用户密钥丢失的情形，PKI提供的机制是", options: ["密钥的备份与恢复", "密钥的备份与存储", "密钥的保护与恢复", "密钥的保护与备份"], ans: 0, ref: "第九章，P241", exp: "PKI通过备份与恢复机制防止因私钥丢失导致的数据永久加密风险。"},
+            {q: "在需要随机数的密码学应用中，杂凑函数被广泛用作实用的", options: ["随机函数", "伪随机函数", "非随机函数", "应用随机函数"], ans: 1, ref: "第六章，P170", exp: "杂凑函数因其分布均匀特性，常被用作产生高质量伪随机序列。"},
+            {q: "密码体制中的一个重要体制，也是手工和机械密码时代主流的是", options: ["流密码", "分组密码", "代换密码", "换位密码"], ans: 2, ref: "第四章，P85", exp: "代换密码（如凯撒、维吉尼亚）贯穿了整个古典密码时代。"},
+            {q: "双钥密码体制的研究在于，给出这种函数的构造方法以及它们的", options: ["安全性", "适应性", "加密性", "稳定性"], ans: 0, ref: "第五章，P127", exp: "设计算法的首要目标是确保其基于的数学难题在计算上是安全的。"},
+            {q: "密钥流生成器分成两个主要组成部分，即驱动部分和", options: ["生成部分", "分组部分", "组合部分", "加密部分"], ans: 2, ref: "第四章，P87", exp: "流密码由驱动器（状态产生）和组合器（输出流产生）构成。"},
+            {q: "对于双钥密码体制来说，其安全性主要取决于构造双钥算法所依赖的", options: ["语言问题", "体制问题", "数学问题", "加密问题"], ans: 2, ref: "第五章，P125", exp: "非对称算法的强度完全依赖于解决大数分解、离散对数等数学难题。"},
+            {q: "TLS的握手协议、密钥交换协议和警报协议工作在网络层次结构的", options: ["网络层", "传输层", "物理层", "应用层"], ans: 3, ref: "第十四章，P407", exp: "教材定义中，TLS的握手等逻辑通常被视为应用层协议或紧贴应用层。"},
+            {q: "采用整个消息的密文作为认证符的是", options: ["消息认证码", "杂凑函数", "消息加密", "公钥加密"], ans: 2, ref: "第六章，P159", exp: "在某些模式下，成功解密密文本身即隐含了对消息来源和完整性的认证。"},
+            {q: "下列属于网络加密方式的是", options: ["对称加密", "非对称加密", "端到端加密", "公钥加密"], ans: 2, ref: "第十章，P268", exp: "网络加密方式指加密位置，分为链路、节点和端到端。"},
+            {q: "应用层网关和包过滤防火墙的安全性相比", options: ["前者不如后者", "前者超过后者", "前者等于后者", "无法比较"], ans: 1, ref: "第十二章，P352", exp: "应用层网关能检查深层应用指令，隔离内外网直连，安全性更高。"},
+            {q: "主机主密钥的安全性要求高，可以用什么方法产生。", options: ["投硬币", "二极管噪声产生器", "伪随机数产生器", "安全算法"], ans: 0, ref: "第十章，P277", exp: "为了确保绝对不可预测，最高级密钥常建议物理随机（如投硬币、掷骰子）。"},
+            {q: "下列属于数字证书中包含的信息有", options: ["公钥", "私钥", "加密算法", "解密算法"], ans: 0, ref: "第九章，P243", exp: "证书旨在公开身份对应的公钥，私钥绝不能进入。"},
+            {q: "下列属于密码攻击目标的是", options: ["加密密钥", "解密密钥", "协议本身", "系统本身"], ans: 2, ref: "第八章，P230", exp: "除了寻找密钥，通过逻辑缺陷攻击协议流程也是核心手段。"},
+            {q: "密钥认证分为隐式密钥认证、显式密钥认证和", options: ["密钥建立", "密钥协商", "密钥确证", "密钥确认"], ans: 2, ref: "第八章，P219", exp: "密钥确证(Key Confirmation)证明对方确实已经拥有共享密钥。"},
+            {q: "杂凑算法可与加密及数字签名结合使用，实现系统的安全保密和", options: ["经济", "可靠", "审计", "认证"], ans: 3, ref: "第六章，P172", exp: "杂凑提供完整性，结合签名可实现不可伪造的认证。"},
+            {q: "数字签名技术可应用的领域有", options: ["信息加密", "身份认证", "入侵检测", "流量分析"], ans: 1, ref: "第七章，P189", exp: "签名能唯一证明发送者身份，广泛用于身份核实。"},
+            {q: "入侵检测的步骤包含信息收集、数据分析和", options: ["加密", "签名", "响应", "查询"], ans: 2, ref: "第十三章，P373", exp: "入侵检测必须有闭环：发现攻击后产生相应的阻断或报警。"},
+            {q: "下列属于主动攻击的是", options: ["已知明文攻击", "选择密文攻击", "串行会话攻击", "拒绝服务攻击"], ans: 3, ref: "第一章，P14", exp: "主动攻击指篡改、伪造或使系统瘫痪，DoS是典型主动攻击。"},
+            {q: "下列属于网络中存在的基本安全威胁的是", options: ["中间人攻击", "拒绝服务", "内存泄露", "信息篡改"], ans: 1, ref: "第一章，P8", exp: "四种基本威胁：泄露、破坏完整性、拒绝服务、非法使用。"},
+            {q: "密钥的生存期包括预运行阶段、运行阶段、后运行阶段和", options: ["非运行阶段", "报废阶段", "闲置阶段", "回收阶段"], ans: 1, ref: "第十章，P293", exp: "密钥报废需销毁所有副本，终结生命周期。"},
+            {q: "需要某人对一个文件签名，但又不让他知道文件内容，这种签名称为", options: ["不可否认签名", "防失败签名", "盲签名", "群签名"], ans: 2, ref: "第七章，P201", exp: "盲签名常用于匿名电子投票和电子现金。"},
+            {q: "可以为一对用户之间的数据提供连续性保护的网络加密方式是", options: ["链路加密", "节点加密", "端到端加密", "混合加密"], ans: 2, ref: "第十章，P269", exp: "端到端加密数据在源头加密直到终点解密，保护不间断。"},
+            {q: "协议外部的实体对协议执行的部分或者整个过程实施窃听的攻击方式属于", options: ["被动攻击", "主动攻击", "已知明文攻击", "选择密文攻击"], ans: 0, ref: "第八章，P230", exp: "被动攻击指不触动、不修改数据流的观测行为。"},
+            {q: "PKI最主要的任务是", options: ["确立可信任的数字身份", "认证用户的数字身份", "发放可信任的数字证书", "验证用户的数字证书"], ans: 0, ref: "第九章，P239", exp: "PKI通过建立信任锚点解决网络空间中的‘我是谁’。"},
+            {q: "用于控制产生其他加密密钥，且需要长期使用，安全性至关重要的密钥是", options: ["密钥加密密钥", "会话密钥", "数据加密密钥", "主机主密钥"], ans: 3, ref: "第十章，P276", exp: "主密钥处于密钥层级顶端，保护所有其他下级密钥。"},
+            {q: "我国自主研发、具有自主知识产权的无线局域网安全技术标准是", options: ["WEP", "WAPI", "WAP", "WEPI"], ans: 1, ref: "第十一章，P315", exp: "WAPI是我国强制推行的国产无线局域网安全方案。"},
+            {q: "无线网络与有线网络的主要区别在于", options: ["传输介质", "传输距离", "终端的移动性", "终端的安全性"], ans: 2, ref: "第十一章，P298", exp: "移动性导致接入物理防护缺失，是无线安全的核心痛点。"},
+            {q: "在面对下列哪种攻击时，防火墙无能为力", options: ["主动攻击", "内部攻击", "被动攻击", "外部攻击"], ans: 1, ref: "第十二章，327", exp: "防火墙主要管‘大门’边界，无法有效防护已进门的内部攻击。"},
+            {q: "入侵检测系统的第一项任务是", options: ["信息收集", "信息分析", "安全响应", "报警处理"], ans: 0, ref: "第十三章，P367", exp: "没有数据原材料（日志、流量），后续分析无从谈起。"},
+            {q: "VPN采用的基本技术是", options: ["加解密技术", "隧道技术", "身份认证技术", "密钥管理技术"], ans: 1, ref: "第十四章，P394", exp: "隧道技术通过二次封装在公网上开辟逻辑专用路径。"},
+            {q: "VPN隧道中，在原IP分组上添加新的报头的过程称为", options: ["加密", "标记", "封装", "签名"], ans: 2, ref: "第十四章，P395", exp: "封装(Encapsulation)是建立隧道通信的物理实现手段。"},
+            {q: "身份证明可以分为身份验证和", options: ["身份识别", "身份确认", "权限验证", "权限分配"], ans: 0, ref: "第十五章，P422", exp: "识别确认是谁，验证确认‘是真的吗’。"},
+            {q: "使用最广泛的身份验证方法是", options: ["口令", "个人特征", "数字证书", "智能卡"], ans: 0, ref: "第十五章，P423", exp: "口令因其极低的实现成本，是目前最普适的验证手段。"},
+            {q: "基于证书的认证机制与基于口令的认证机制的安全性相比", options: ["前者不如后者", "前者高于后者", "两者相等", "无法比较"], ans: 1, ref: "第十五章，P435", exp: "证书基于PKI非对称体制，防冒用能力远门口令。"},
+            {q: "差的密钥选择方式易受", options: ["暴力攻击", "中间人攻击", "唯密文攻击", "字典式攻击"], ans: 3, ref: "第十章，P276", exp: "字典式攻击专门针对带有人类选择规律的弱口令。"},
+            {q: "信息安全的基本目标包括保密性、完整性、可用性和", options: ["可靠性", "持续性", "合法使用", "稳定性"], ans: 2, ref: "第一章，P4", exp: "四大目标：CIA + 合法使用资源。"},
+            {q: "安全威胁的来源可以分为基本威胁、主要可实现威胁和", options: ["渗入威胁", "植入威胁", "潜入威胁", "潜在威胁"], ans: 3, ref: "第一章，P8", exp: "三大分类：基本、主要实现、潜在威胁。"},
+            {q: "2006年，我国第一次公布的商用密码算法是", options: ["SM1", "SM2", "SM3", "SM4"], ans: 3, ref: "第四章，P113", exp: "SM4（原SMS4）于2006年发布，是我国首个商用对称算法标准。"},
+            {q: "SM3算法是中国国家密码管理局于2010年颁布的一种商用", options: ["对称密码算法", "消息认证函数", "密码杂凑函数", "数字签名标准"], ans: 2, ref: "第六章，P181", exp: "SM3对应国际标准SHA-256，用于生成256位摘要。"},
+            {q: "SM2数字签名标准颁布于", options: ["2006", "2008", "2010", "2012"], ans: 2, ref: "第七章，P197", exp: "2010年我国正式公布了SM2非对称密码算法标准。"},
+            {q: "窃听属于安全威胁中的", options: ["基本威胁", "主要可实现威胁", "潜在威胁", "不可预知威胁"], ans: 2, ref: "第一章，P9", exp: "窃听不留痕迹地收集信息，属于潜在类威胁。"},
+            {q: "被动攻击由于不涉及对数据的更改，难以察觉，因此其处理重点是", options: ["预防", "检测", "报警", "反击"], ans: 0, ref: "第一章，P14", exp: "既然难以检测，核心策略就是强加密让窃听者听不懂内容。"},
+            {q: "使用很多Internet主机，同时向某个目标发起的攻击是", options: ["DoS攻击", "DDoS攻击", "蠕虫攻击", "后门攻击"], ans: 1, ref: "第一章，P21", exp: "DDoS利用分布式集群产生的海量流量淹没目标。"},
+            {q: "单钥加密体制通常也称为", options: ["对称加密体制", "非对称加密体制", "公钥加密体制", "流式加密体制"], ans: 0, ref: "第四章，P79", exp: "因为加解密双方持有等效的同一把要是。"},
+            {q: "维吉尼亚密码是最知名的", options: ["单表密码", "多表密码", "换位密码", "流密码"], ans: 1, ref: "第四章，P82", exp: "它循环切换多个代换表，抗破解性远超凯撒。"},
+            {q: "利用一个已知的明文和密文消息对，直到找到正确的密钥，这种攻击称为", options: ["计时攻击", "差分攻击", "穷举密钥攻击", "迭代攻击"], ans: 2, ref: "第四章，P103", exp: "暴力穷举所有密钥空间直到试对为止。"},
+            {q: "AES算法的前身是", options: ["RC4", "DES", "SHA", "Rijndael"], ans: 3, ref: "第四章，P104", exp: "Rijndael算法胜出AES竞赛并改名为AES。"},
+            {q: "设计双钥体制的关键是寻求一个合适的", options: ["密码函数", "陷门函数", "单向函数", "认证函数"], ans: 1, ref: "第五章，P125", exp: "陷门函数保证正向易逆向难，且有秘密通路。"},
+            {q: "在求解大整数分解的算法中，最早也是最慢的是", options: ["试除法", "二次筛", "椭圆曲线", "数域筛"], ans: 0, ref: "第五章，P127", exp: "试除法是最原始的暴力尝试，效率随位数呈指数降低。"},
+            {q: "“密码体制X对于攻击Y是安全的，但对于攻击Z是不安全的”，这句话说明密码体制的安全性是根据什么来定义的？", options: ["数学问题", "加密算法", "密钥", "攻击"], ans: 3, ref: "第五章，P155", exp: "安全必须限定在特定的威胁和攻击模型下才有意义。"},
+            {q: "对称密码既可以提供保密性，又可以提供", options: ["数字签名", "认证服务", "证书服务", "密钥管理"], ans: 1, ref: "第六章，P159", exp: "由于仅两方有钥匙，成功解密即可认证对方身份。"},
+            {q: "公钥密码算法要提供认证服务，必须使用什么密钥对消息加密？", options: ["公钥", "私钥", "基本密钥", "数据密钥"], ans: 1, ref: "第六章，P162", exp: "只有私钥加密（签名）才能具备发送者身份的唯一背书。"},
+            {q: "美国国家标准技术研究所发布的杂凑函数美国国家标准是", options: ["MD4", "MD5", "SHA", "SM3"], ans: 2, ref: "第六章，P178", exp: "SHA (Secure Hash Algorithm) 系列是美国法定的标准。"},
+            {q: "可以用于电子出版物的知识产权保护中的数字签名是", options: ["不可否认签名", "防失败签名", "盲签名", "群签名"], ans: 0, ref: "第七章，P200", exp: "强制本人配合验证，防止非法拷贝的合法性证明。"},
+            {q: "可用于选举投票的数字签名是", options: ["不可否认签名", "防失败签名", "盲签名", "群签名"], ans: 2, ref: "第七章，P201", exp: "盲签名实现了投票人的绝对匿名和不可伪造。"},
+            {q: "可用于项目投标的数字签名是", options: ["不可否认签名", "防失败签名", "盲签名", "群签名"], ans: 3, ref: "第七章，P201", exp: "群签名允许代表集体签发，且事后可查出个人。"},
+            {q: "按照功能分类，密码协议可以分为密钥建立协议、认证协议和", options: ["密钥交换协议", "认证的密钥建议协议", "密钥确证协议", "认证的密钥交换协议"], ans: 1, ref: "第八章，P209", exp: "教材术语为‘认证的密钥建立协议’。"},
+            {q: "为有效防止中间人攻击，在会话密钥交换协议中可采用", options: ["信息加密技术", "消息认证技术", "数字签名技术", "数字证书技术"], ans: 2, ref: "第八章，P212", exp: "签名保证随机数未被中间人掉包伪造。"},
+            {q: "PKI最主要的任务是确立可信任的数字身份，这一任务是通过什么来实现的？", options: ["CA", "RA", "数字证书", "应用接口"], ans: 2, ref: "第九章，P239", exp: "证书是PKI最终产出的数字化‘信任根’。"},
+            {q: "PKI体系的核心构件是", options: ["CA", "RA", "数字证书", "应用接口"], ans: 0, ref: "第九章，P240", exp: "没有CA，就没有整条证书链的信用源。"},
+            {q: "证书机构的任务繁多，因此一部分证书生成和管理任务是由哪个机构完成的？", options: ["CA", "RA", "证书库", "应用接口"], ans: 1, ref: "第九章，P245", exp: "RA分担了前端的注册审核和受理工作。"},
+            {q: "属性证书结构与数字证书相似，但作用不同，它不包括", options: ["用户名称", "用户公钥", "数字签名", "有效期"], ans: 1, ref: "第九章，P258", exp: "属性证书仅管授权（能做什么），不包含身份公钥。"},
+            {q: "PKI和PMI的关系类似于", options: ["护照和签证", "密钥和密码", "公钥和证书", "公钥和签名"], ans: 0, ref: "第九章，P262", exp: "护照证明你是谁(PKI)，签证证明准入权(PMI)。"},
+            {q: "链路加密仅在通信链路上提供安全性，在网络节点中，消息以什么方式存在？", options: ["二进制", "十进制", "明文", "密文"], ans: 2, ref: "第十章，P269", exp: "路由必须看IP头，链路加密在节点是明文暴露的。"},
+            {q: "端到端加密只能对报文加密，报头则以明文形式传送，容易受", options: ["窃听攻击", "拒绝服务攻击", "业务流量分析攻击", "重放攻击"], ans: 2, ref: "第十章，P270", exp: "明文报头暴露了业务往来模式，易受特征分析。"},
+            {q: "从成本、灵活性和安全性来看，较有吸引力的网络加密方式为", options: ["链路加密", "节点加密", "端到端加密", "混合加密"], ans: 3, ref: "第十章，P270", exp: "混合模式博采众长，既护载荷又隐特称。"},
+            {q: "软件加密实现的最大问题是", options: ["计算资源不足", "可移植性差", "速度慢", "安全性差"], ans: 3, ref: "第十章，P272", exp: "软件易被逆向、调试及内存劫持密钥。"},
+            {q: "密钥一旦泄漏，安全保密就无从谈起，唯一的补救办法就是及时", options: ["恢复密钥", "更换密钥", "备份密钥", "注销密钥"], ans: 1, ref: "第十章，P289", exp: "必须换锁心，确保旧钥匙全失效。"},
+            {q: "裁决协议中，裁决人执行此协议的前提是", options: ["信息泄漏", "消息篡改", "发生纠纷", "认证失败"], ans: 2, ref: "第八章，P207", exp: "只有在‘打官司’扯皮时才需要公断方。"},
+            {q: "WAPI安全机制由两部分构成，分别为WAI和", options: ["WEP", "WPI", "PKI", "PMI"], ans: 1, ref: "第十一章，P315", exp: "WAI管鉴别授权，WPI管数据隐私加密。"},
+            {q: "防火墙对数据流的处理方式包括允许通过、拒绝通过和", options: ["暂存", "遣返", "转发", "丢弃"], ans: 3, ref: "第十二章，P327", exp: "静默丢包不回应是极有效的防探测手段。"},
+            {q: "最初的防火墙依附于何种网络设备，只是其中的一个过滤模块", options: ["集线器", "交换机", "路由器", "网关"], ans: 2, ref: "第十二章，P328", exp: "防火墙最初就是在边界路由上的ACL插件。"},
+            {q: "静态包过滤防火墙是最原始的防火墙，其静态包过滤发生在OSI模型的", options: ["应用层", "传输层", "网络层", "数据链路层"], ans: 2, ref: "第十二章，P337", exp: "基于IP头信息的匹配工作在三层。"},
+            {q: "与静态包过滤防火墙不同的是，动态包过滤防火墙具有何种能力？", options: ["协议分析", "状态感知", "入侵检测", "访问控制"], ans: 1, ref: "第十二章，P341", exp: "动态感知能记住当前谈话进度，增强逻辑判定。"},
+            {q: "应用级网关防火墙采用的技术叫做", options: ["强应用代理", "弱应用代理", "包过滤", "状态检测"], ans: 0, ref: "第十二章，P350", exp: "完全代办请求，物理隔离内外连接。"},
+            {q: "一个较为完整的入侵检测系统的评价标准集合应该包括性能测试、功能测试和", options: ["压力测试", "兼容性测试", "一致性测试", "用户可用性测试"], ans: 2, ref: "第十三章，P368", exp: "确保多环境表现精准且稳定的一致性要求。"},
+            {q: "异常入侵检测中最常用的技术是", options: ["统计异常检测", "特征选择异常检测", "模式预测异常检测", "贝叶斯推理异常检测"], ans: 0, ref: "第十三章，P370", exp: "通过均值方差抓出违背历史常态的刺头。"},
+            {q: "IPSec属于第几层隧道协议", options: ["1", "2", "3", "4"], ans: 2, ref: "第十四章，P398", exp: "IPSec直接封装并保护三层数据包。"},
+            {q: "PPTP属于第几层隧道协议", options: ["1", "2", "3", "4"], ans: 1, ref: "第十四章，P396", exp: "PPTP封装二层链路帧。"},
+            {q: "TLS VPN的认证方式比较单一，只能采用", options: ["口令认证", "证书认证", "签字认证", "个人特征认证"], ans: 1, ref: "第十四章，P409", exp: "TLS天生基于证书完成身份握手确认。"},
+            {q: "口令检验的两种方法为反应法和", options: ["支持法", "攻击检验法", "逻辑证明法", "暴力破解法"], ans: 1, ref: "第十五章，P426", exp: "攻击检验法模拟非法破解来过滤掉弱口令。"}
+        ];
+
+        let currentIndex = 0;
+        let stats = { correct: 0, total: 0 };
+        let answeredCurrent = false;
+
+        const dom = {
+            qText: document.getElementById('q-text'),
+            options: document.getElementById('options-container'),
+            expBox: document.getElementById('explanation-box'),
+            expText: document.getElementById('exp-text'),
+            fbIcon: document.getElementById('fb-icon'),
+            progressText: document.getElementById('progress-text'),
+            progressInner: document.getElementById('progress-inner'),
+            scoreText: document.getElementById('score-text'),
+            countText: document.getElementById('count-text'),
+            qNum: document.getElementById('q-number'),
+            chapter: document.getElementById('chapter-label'),
+            nextBtn: document.getElementById('next-btn'),
+            prevBtn: document.getElementById('prev-btn'),
+            jumpModal: document.getElementById('jump-modal'),
+            jumpInput: document.getElementById('jump-input')
+        };
+
+        function initQuestion(index) {
+            const data = quizData[index];
+            answeredCurrent = false;
+            
+            dom.qNum.innerText = (index + 1).toString().padStart(2, '0');
+            dom.chapter.innerText = data.ref;
+            dom.qText.innerText = data.q;
+            dom.expBox.classList.add('hidden');
+            
+            // Build Options
+            dom.options.innerHTML = '';
+            data.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-5 text-left border-2 border-slate-100 rounded-2xl font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 flex items-center gap-4 bg-white";
+                btn.innerHTML = `<span class="bg-slate-100 text-slate-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm">${String.fromCharCode(65 + i)}</span> <span>${opt}</span>`;
+                btn.onclick = () => handleChoice(i);
+                dom.options.appendChild(btn);
+            });
+
+            dom.progressText.innerText = `${index + 1} / 90`;
+            dom.progressInner.style.width = `${((index + 1) / 90) * 100}%`;
+            dom.prevBtn.disabled = index === 0;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleChoice(index) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            const data = quizData[currentIndex];
+            const isCorrect = index === data.ans;
+
+            stats.total++;
+            if (isCorrect) stats.correct++;
+
+            // Highlight buttons
+            const buttons = dom.options.querySelectorAll('.option-btn');
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === data.ans) {
+                    btn.classList.replace('border-slate-100', 'border-emerald-500');
+                    btn.classList.add('bg-emerald-50', 'text-emerald-700');
+                    btn.querySelector('span').classList.replace('bg-slate-100', 'bg-emerald-500');
+                    btn.querySelector('span').classList.replace('text-slate-400', 'text-white');
+                } else if (i === index && !isCorrect) {
+                    btn.classList.replace('border-slate-100', 'border-red-500');
+                    btn.classList.add('bg-red-50', 'text-red-700');
+                    btn.querySelector('span').classList.replace('bg-slate-100', 'bg-red-500');
+                    btn.querySelector('span').classList.replace('text-slate-400', 'text-white');
+                }
+            });
+
+            // Show explanation
+            dom.fbIcon.innerHTML = isCorrect ? 
+                `<svg class="h-6 w-6 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg> 回答正确` : 
+                `<svg class="h-6 w-6 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg> 回答错误 (正确选项: ${String.fromCharCode(65 + data.ans)})`;
+            
+            dom.fbIcon.className = isCorrect ? "flex items-center gap-3 font-black text-lg mb-3 text-emerald-600" : "flex items-center gap-3 font-black text-lg mb-3 text-red-600";
+            dom.expText.innerText = data.exp;
+            dom.expBox.classList.remove('hidden');
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const rate = stats.total === 0 ? 0 : Math.round((stats.correct / stats.total) * 100);
+            dom.scoreText.innerText = `${rate}%`;
+            dom.countText.innerText = `${stats.correct}/${stats.total}`;
+        }
+
+        // Event Listeners
+        dom.nextBtn.onclick = () => {
+            if (currentIndex < 89) {
+                currentIndex++;
+                initQuestion(currentIndex);
+            } else {
+                alert(`恭喜通关！最终准确率：${dom.scoreText.innerText}`);
+                currentIndex = 0;
+                initQuestion(0);
+            }
+        };
+
+        dom.prevBtn.onclick = () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                initQuestion(currentIndex);
+            }
+        };
+
+        document.getElementById('open-jump-btn').onclick = () => dom.jumpModal.classList.remove('hidden');
+        document.getElementById('modal-close-area').onclick = () => dom.jumpModal.classList.add('hidden');
+        document.getElementById('close-modal-x').onclick = () => dom.jumpModal.classList.add('hidden');
+
+        document.getElementById('confirm-jump-btn').onclick = () => {
+            const val = parseInt(dom.jumpInput.value);
+            if (val >= 1 && val <= 90) {
+                currentIndex = val - 1;
+                initQuestion(currentIndex);
+                dom.jumpModal.classList.add('hidden');
+                dom.jumpInput.value = '';
+            }
+        };
+
+        initQuestion(0);
+    </script>
+</body>
+</html>
